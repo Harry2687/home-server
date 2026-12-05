@@ -63,7 +63,7 @@ services:
         condition: service_started
 
   bitmagnet:
-    image: ghcr.io/harry2687/bitmagnet-ng:v0.12.0
+    image: ghcr.io/harry2687/bitmagnet-ng:v0.12.1
     container_name: bitmagnet
     restart: unless-stopped
     network_mode: service:bitmagnet-gluetun
