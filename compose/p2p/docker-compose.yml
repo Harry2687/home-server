@@ -63,7 +63,7 @@ services:
         condition: service_started
 
   bitmagnet:
-    image: ghcr.io/bitmagnet-io/bitmagnet:v0.10.1
+    image: ghcr.io/harry2687/bitmagnet-ng:v0.12.0
     container_name: bitmagnet
     restart: unless-stopped
     network_mode: service:bitmagnet-gluetun
@@ -172,6 +172,7 @@ services:
     volumes:
       - $BITMAGNET_DB_DIR:/var/lib/postgresql/data
     shm_size: 1g
+    stop_grace_period: 1m30s
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U bitmagnet -d bitmagnet"]
       interval: 10s
