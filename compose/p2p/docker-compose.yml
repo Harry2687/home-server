@@ -63,7 +63,7 @@ services:
         condition: service_started
 
   bitmagnet:
-    image: ghcr.io/harry2687/bitmagnet-ng:v0.12.1
+    image: ghcr.io/harry2687/bitmagnet-ng:v0.13.3
     container_name: bitmagnet
     restart: unless-stopped
     network_mode: service:bitmagnet-gluetun
@@ -78,6 +78,14 @@ services:
       - CLASSIFIER_DELETE_XXX=true
       - CLASSIFIER_CONCURRENCY=25
       - DHT_CRAWLER_SCALING_FACTOR=5
+      - TORZNAB_EXTERNAL_URL=https://bitmagnet.home.harrys-lab.com
+      - BITTORRENT_QBITTORRENT_ENABLED=true
+      - BITTORRENT_QBITTORRENT_URL=http://gluetun:8080
+      - BITTORRENT_QBITTORRENT_USERNAME=$QBIT_USER
+      - BITTORRENT_QBITTORRENT_PASSWORD=$QBIT_PWD
+      - PROWLARR_ENABLED=true
+      - PROWLARR_URL=http://prowlarr:9696
+      - PROWLARR_API_KEY=$PROWLARR_API_KEY
       - TZ=$TZ
     volumes:
       - $DOCKERDIR/appdata/bitmagnet/config:/root/.config/bitmagnet
