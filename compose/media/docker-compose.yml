@@ -1,6 +1,6 @@
 services:
   jellyfin:
-    image: ghcr.io/linuxserver/jellyfin:12.4ubu2604-ls62
+    image: ghcr.io/linuxserver/jellyfin:12.4ubu2604-ls64
     container_name: jellyfin
     networks:
       - media-network
@@ -158,7 +158,7 @@ services:
       - $MEDIADIR:/data
     restart: unless-stopped
   bazarr:
-    image: ghcr.io/linuxserver/bazarr:1.6.2
+    image: ghcr.io/linuxserver/bazarr:1.6.3
     container_name: bazarr
     networks:
       - media-network
@@ -172,7 +172,7 @@ services:
       - $MEDIADIR:/data
     restart: unless-stopped
   bazarr_4k:
-    image: ghcr.io/linuxserver/bazarr:1.6.2
+    image: ghcr.io/linuxserver/bazarr:1.6.3
     container_name: bazarr_4k
     networks:
       - media-network
@@ -186,7 +186,7 @@ services:
       - $MEDIADIR:/data
     restart: unless-stopped
   bazarr_anime:
-    image: ghcr.io/linuxserver/bazarr:1.6.2
+    image: ghcr.io/linuxserver/bazarr:1.6.3
     container_name: bazarr_anime
     networks:
       - media-network
