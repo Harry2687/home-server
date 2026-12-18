@@ -63,7 +63,7 @@ services:
         condition: service_started
 
   bitmagnet:
-    image: ghcr.io/bitmagnet-ng/bitmagnet-ng:v1.0.0-rc.3
+    image: ghcr.io/bitmagnet-ng/bitmagnet-ng:v1.0.0-rc.5
     container_name: bitmagnet
     restart: unless-stopped
     network_mode: service:bitmagnet-gluetun
@@ -77,7 +77,20 @@ services:
       - CLASSIFIER_WORKFLOW=media_only
       - CLASSIFIER_DELETE_XXX=true
       - CLASSIFIER_CONCURRENCY=25
+      - CLASSIFIER_EXTERNAL_ENABLED=true
+      - CLASSIFIER_EXTERNAL_NAME=armiger
+      - CLASSIFIER_EXTERNAL_PROTOCOL=armiger
+      - CLASSIFIER_EXTERNAL_URL=http://armiger-ultra:8096/v1/bitmagnet/classify
+      - CLASSIFIER_EXTERNAL_BATCH_SIZE=32
+      - CLASSIFIER_EXTERNAL_MAX_BATCH_WAIT=100ms
+      - CLASSIFIER_EXTERNAL_ALLOW_PRE_PERSIST=true
+      - CLASSIFIER_EXTERNAL_DELETE_TAGS=armiger-mondrian-failed
       - DHT_CRAWLER_SCALING_FACTOR=5
+      - DHT_CRAWLER_PEER_REFRESH_ENABLED=true
+      - DHT_CRAWLER_PEER_REFRESH_INTERVAL=5m
+      - DHT_CRAWLER_PEER_REFRESH_BATCH_SIZE=25
+      - DHT_CRAWLER_PEER_REFRESH_STALE_AFTER=168h
+      - DHT_CRAWLER_PEER_REFRESH_REPROCESS_ON_CHANGE=true
       - TORZNAB_EXTERNAL_URL=https://bitmagnet.home.harrys-lab.com
       - BITTORRENT_QBITTORRENT_ENABLED=true
       - BITTORRENT_QBITTORRENT_URL=http://gluetun:8080
@@ -95,6 +108,8 @@ services:
         condition: service_started
       bitmagnet-postgres:
         condition: service_healthy
+      armiger-ultra:
+        condition: service_healthy
     command:
       - worker
       - run
@@ -109,7 +124,7 @@ services:
       - media-network
     environment:
       - TZ=$TZ
-      - ARMIGER_CONNECTOR_MODE=both
+      - ARMIGER_CONNECTOR_MODE=http
       - ARMIGER_CONNECTOR_HOST=0.0.0.0
       - ARMIGER_CONNECTOR_PORT=8096
       - ARMIGER_PROXY_PORT=8097
@@ -130,9 +145,6 @@ services:
       - ARMIGER_REJECT_DEAD_SWARMS=false
       - ARMIGER_PRUNE_MALWARE=false
       - ARMIGER_PRUNE_DEAD_SWARMS=false
-    depends_on:
-      bitmagnet:
-        condition: service_started
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8096/healthz', timeout=3)"]
       interval: 30s
