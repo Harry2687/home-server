@@ -153,7 +153,7 @@ services:
       start_period: 30s
 
   bitmagnet-gluetun:
-    image: ghcr.io/qdm12/gluetun:v3.41.1
+    image: ghcr.io/qdm12/gluetun:v3.41.3
     container_name: bitmagnet-gluetun
     restart: unless-stopped
     cap_add:
@@ -173,7 +173,10 @@ services:
       - SERVER_COUNTRIES=$SERVER_COUNTRIES
       - PORT_FORWARD_ONLY=on
       - VPN_PORT_FORWARDING=on
-      - VPN_PORT_FORWARDING_LISTENING_PORT=3334
+      - VPN_PORT_FORWARDING_UP_COMMAND=/bin/sh -c 'iptables -t nat -C PREROUTING -i tun0 -p tcp --dport {{PORTS}} -j REDIRECT --to-port 3334 2>/dev/null || iptables -t nat -A PREROUTING -i tun0 -p tcp --dport {{PORTS}} -j REDIRECT --to-port 3334; iptables -t nat -C PREROUTING -i tun0 -p udp --dport {{PORTS}} -j REDIRECT --to-port 3334 2>/dev/null || iptables -t nat -A PREROUTING -i tun0 -p udp --dport {{PORTS}} -j REDIRECT --to-port 3334; iptables -C INPUT -i tun0 -p tcp --dport 3334 -j ACCEPT 2>/dev/null || iptables -A INPUT -i tun0 -p tcp --dport 3334 -j ACCEPT; iptables -C INPUT -i tun0 -p udp --dport 3334 -j ACCEPT 2>/dev/null || iptables -A INPUT -i tun0 -p udp --dport 3334 -j ACCEPT'
+      - VPN_PORT_FORWARDING_DOWN_COMMAND=/bin/sh -c 'iptables -t nat -D PREROUTING -i tun0 -p tcp --dport {{PORTS}} -j REDIRECT --to-port 3334 2>/dev/null || true; iptables -t nat -D PREROUTING -i tun0 -p udp --dport {{PORTS}} -j REDIRECT --to-port 3334 2>/dev/null || true; iptables -D INPUT -i tun0 -p tcp --dport 3334 -j ACCEPT 2>/dev/null || true; iptables -D INPUT -i tun0 -p udp --dport 3334 -j ACCEPT 2>/dev/null || true'
+      - DNS_UPSTREAM_RESOLVER_TYPE=plain
+      - DNS_UPSTREAM_RESOLVERS=cloudflare,quad9
       - HEALTH_SUCCESS_WAIT_DURATION=99999h
 
   bitmagnet-postgres:
